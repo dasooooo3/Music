@@ -6,14 +6,14 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.media.MediaMetadata
-import android.media.session.MediaSession
-import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.media.app.NotificationCompat.MediaStyle
+import android.support.v4.media.MediaMetadataCompat
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import com.rustglass.music.ui.AudioTrack
 import com.rustglass.music.ui.NowPlayingState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.Executors
 
 class PlaybackService : Service() {
-    private lateinit var mediaSession: MediaSession
+    private lateinit var mediaSession: MediaSessionCompat
     private val decoderExecutor = Executors.newSingleThreadExecutor()
     private var currentTrack: AudioTrack? = null
     private var endHandledTrackId: Long? = null
@@ -35,8 +35,8 @@ class PlaybackService : Service() {
         if (!RustBridge.nativeInit()) {
             updateState { copy(error = RustBridge.nativeLastError().ifBlank { "Could not start the native audio output." }) }
         }
-        mediaSession = MediaSession(this, "RustGlassMusic").apply {
-            setCallback(object : MediaSession.Callback() {
+        mediaSession = MediaSessionCompat(this, "RustGlassMusic").apply {
+            setCallback(object : MediaSessionCompat.Callback() {
                 override fun onPlay() = play()
                 override fun onPause() = pause()
                 override fun onSkipToNext() = skip(1)
@@ -152,17 +152,17 @@ class PlaybackService : Service() {
 
     private fun updateMediaSession(track: AudioTrack, playing: Boolean) {
         mediaSession.setMetadata(
-            MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, track.title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, track.artist)
-                .putString(MediaMetadata.METADATA_KEY_ALBUM, track.album)
-                .putLong(MediaMetadata.METADATA_KEY_DURATION, RustBridge.nativeDurationMs())
+            MediaMetadataCompat.Builder()
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, track.title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, track.artist)
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, track.album)
+                .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, RustBridge.nativeDurationMs())
                 .build(),
         )
         mediaSession.setPlaybackState(
-            PlaybackState.Builder()
-                .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SEEK_TO)
-                .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, RustBridge.nativePositionMs(), 1f)
+            PlaybackStateCompat.Builder()
+                .setActions(PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE or PlaybackStateCompat.ACTION_PLAY_PAUSE or PlaybackStateCompat.ACTION_SKIP_TO_NEXT or PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or PlaybackStateCompat.ACTION_SEEK_TO)
+                .setState(if (playing) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED, RustBridge.nativePositionMs(), 1f)
                 .build(),
         )
     }
