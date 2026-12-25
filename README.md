@@ -9,4 +9,4 @@ cd rust-core && cargo ndk -t arm64-v8a -o ../android-app/app/src/main/jniLibs bu
 cd ../android-app && gradle wrapper --gradle-version 8.9 && ./gradlew assembleDebug
 ```
 
-The app reads the Android audio library or files explicitly selected through the system picker. It does not request Internet access. Music is decoded and played locally; the app does not copy or upload tracks. Format support depends on the enabled Symphonia codecs.
+The app opens with a Dara Studio welcome/demo screen, then reads the Android audio library or files explicitly selected through the system picker. It does not request Internet access. Music is decoded and played locally; the app does not copy or upload tracks. Format support depends on the enabled Symphonia codecs.

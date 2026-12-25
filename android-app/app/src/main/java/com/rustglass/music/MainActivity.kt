@@ -9,9 +9,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.rustglass.music.theme.ThemeEngine
 import com.rustglass.music.ui.MainTabs
+import com.rustglass.music.ui.WelcomeScreen
 
 class MainActivity : ComponentActivity() {
     private lateinit var theme: ThemeEngine
@@ -26,12 +28,17 @@ class MainActivity : ComponentActivity() {
         theme = ThemeEngine(this)
         val permission = audioPermission()
         hasLibraryPermission = checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (!hasLibraryPermission) {
-            requestPermission.launch(permission)
-        }
         setContent {
             MaterialTheme {
-                MainTabs(theme, hasLibraryPermission)
+                var showWelcome by rememberSaveable { mutableStateOf(true) }
+                if (showWelcome) {
+                    WelcomeScreen(theme) {
+                        showWelcome = false
+                        if (!hasLibraryPermission) requestPermission.launch(permission)
+                    }
+                } else {
+                    MainTabs(theme, hasLibraryPermission)
+                }
             }
         }
     }
