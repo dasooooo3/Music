@@ -1,0 +1,24 @@
+name: Extract archives
+
+on:
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Extract archives
+        id: extract
+        uses: hussainkhilsk-wq/DZIP@v1
+        with:
+          source: '**/*'
+          destination: './extracted'
+          overwrite: 'false'
+          delete-archive: 'false'
+          max-files: '1000'
+          max-uncompressed-size: '104857600'
+          fail-on-no-archives: 'true'
