@@ -87,8 +87,9 @@ mod oboe_output {
     use std::sync::OnceLock;
 
     use oboe::{
-        AudioOutputCallback, AudioOutputStream, AudioOutputStreamSafe, AudioStreamAsync,
-        AudioStreamBuilder, DataCallbackResult, Output, PerformanceMode, SharingMode, Stereo,
+        AudioOutputCallback, AudioOutputStream, AudioOutputStreamSafe, AudioStream,
+        AudioStreamAsync, AudioStreamBuilder, DataCallbackResult, Output, PerformanceMode,
+        SharingMode, Stereo,
     };
 
     struct Callback {
