@@ -1,7 +1,6 @@
 package com.rustglass.music
 
 import android.Manifest
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -43,8 +42,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun audioPermission(): String =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
-        else Manifest.permission.READ_EXTERNAL_STORAGE
+    private fun audioPermission(): String = Manifest.permission.READ_EXTERNAL_STORAGE
 
 }

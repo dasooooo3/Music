@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import com.rustglass.music.PlaybackService
 import com.rustglass.music.RustBridge
 import com.rustglass.music.theme.ThemeEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val Background = Color(0xFF0D0E11)
 private val Muted = Color(0xFF9EA4B0)
@@ -92,10 +94,13 @@ fun MainTabs(theme: ThemeEngine, canScanLibrary: Boolean) {
     }
 
     LaunchedEffect(canScanLibrary) {
-        if (canScanLibrary) {
-            tracks = (loadMediaLibrary(context) + tracks).distinctBy { it.uri }
+        val queue = if (canScanLibrary) {
+            val libraryTracks = withContext(Dispatchers.IO) { loadMediaLibrary(context) }
+            (libraryTracks + tracks).distinctBy { it.uri }.also { tracks = it }
+        } else {
+            tracks
         }
-        PlaybackService.setQueue(tracks)
+        PlaybackService.setQueue(queue)
     }
 
     Column(
@@ -298,13 +303,8 @@ fun FolderBrowser(
 }
 
 private fun loadMediaLibrary(context: Context): List<AudioTrack> {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-        context.checkSelfPermission(android.Manifest.permission.READ_MEDIA_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED
-    ) {
-        return emptyList()
-    }
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU &&
-        context.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED
+    if (context.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) !=
+        android.content.pm.PackageManager.PERMISSION_GRANTED
     ) {
         return emptyList()
     }
